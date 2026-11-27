@@ -327,8 +327,10 @@ table.datos td .pastilla{display:inline-block;width:10px;height:10px;border-radi
 @media (max-width:980px){
   .marco{grid-template-columns:1fr}
   .carril{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:60;transform:translateX(-102%);transition:transform .25s}
-  .carril.abierto{transform:none;box-shadow:0 0 0 100vmax rgba(29,33,39,.45)}
-  .barra .menu{display:inline-block}
+  .carril.abierto{transform:none}
+  .carril.abierto+.velo-menu{display:block;position:fixed;inset:0;z-index:59;background:rgba(29,33,39,.45);cursor:pointer}
+  .barra .menu{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;color:var(--tinta)}
+  .barra .menu .ic-menu{width:16px;height:13px;flex:none}
   .barra .autor .anios{display:none}
 }
 @media (max-width:760px){
@@ -343,7 +345,7 @@ table.datos td .pastilla{display:inline-block;width:10px;height:10px;border-radi
   .barra{flex-wrap:wrap;gap:8px 10px;padding-top:8px;padding-bottom:8px;padding-right:64px}
   .barra .autor{display:none}
   .franja{width:48px;height:48px}
-  .buscador{flex:1 1 calc(100% - 90px);max-width:none}
+  .buscador{flex:1 1 calc(100% - 124px);max-width:none}
   .buscador input{padding-left:46px}
   .buscador .etq-buscar span{display:none}
   .pista-buscar .atajo{display:none}
@@ -353,4 +355,34 @@ table.datos td .pastilla{display:inline-block;width:10px;height:10px;border-radi
   .mapa .migas{right:56px}
   .entrada{font-size:17px}
 }
+/* ajustes de móvil y transiciones */
+.velo-menu{display:none}
+.rejilla>*{min-width:0}
+select.sel{min-width:0;text-overflow:ellipsis}
+.carga-hoja{position:fixed;top:0;left:0;height:3px;width:0;background:var(--rojo);z-index:90;opacity:0;pointer-events:none;border-radius:0 2px 2px 0}
+.carga-hoja.activa{animation:cargaHoja .55s ease-out}
+@keyframes cargaHoja{0%{width:0;opacity:1}55%{width:78%;opacity:1}100%{width:100%;opacity:0}}
+.hoja.entrando{animation:entraHoja .34s ease-out .09s both}
+@keyframes entraHoja{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.desliza-pista{display:none;justify-content:flex-end;align-items:center;gap:6px;font-size:12.5px;color:var(--tinta-3);margin:0 2px 6px;transition:opacity .4s}
+.desliza-marco.desliza .desliza-pista{display:flex}
+.desliza-marco.movido .desliza-pista{opacity:0}
+.desliza-pista .flecha{display:inline-block;color:var(--rojo);font-weight:700;animation:empuja 1.4s ease-in-out 4}
+@keyframes empuja{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.desliza-caja{position:relative}
+.desliza-caja::before,.desliza-caja::after{content:"";position:absolute;top:1px;bottom:1px;width:30px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:4}
+.desliza-caja::after{right:1px;border-radius:0 8px 8px 0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.96))}
+.desliza-caja::before{left:1px;border-radius:8px 0 0 8px;background:linear-gradient(270deg,rgba(255,255,255,0),rgba(255,255,255,.96))}
+.desliza-marco.hay-der .desliza-caja::after,.desliza-marco.hay-izq .desliza-caja::before{opacity:1}
+@media (max-width:1180px){.r-mapa{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .buscador input,input.sel,select.sel{font-size:16px}
+  .leyenda-mapa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px}
+  .leyenda-mapa .clase{min-width:0}
+  #tabla-kw table.datos th:first-child,#tabla-kw table.datos td:first-child{position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 var(--linea)}
+  #tabla-kw table.datos th:first-child{background:#f6f7f8;z-index:3}
+  .desliza-marco:has(#tabla-kw) .desliza-caja::before{display:none}
+  #tabla-kw table.datos th:first-child,#tabla-kw table.datos td:first-child{white-space:normal;min-width:150px;max-width:170px}
+}
+@media (max-width:370px){.barra .menu span{display:none}}
 @media print{.carril,.barra,.franja{display:none}.marco{display:block}.hoja[hidden]{display:block}}

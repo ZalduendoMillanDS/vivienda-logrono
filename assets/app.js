@@ -876,18 +876,18 @@ function tiras(cont, claves) {
   function pinta() {
     cont.replaceChildren();
     const sel = ESTADO.sel, miem = new Set(miembros(sel));
-    const ancho = cont.clientWidth || 800;
+    const ancho = cont.clientWidth || 800, estrecho = ancho < 560;
     for (const k of claves) {
       const def = IND[k], d = DISTRIB[k];
-      const fila = el("div", {style: {display: "grid", gridTemplateColumns: "minmax(140px,220px) 1fr", gap: "14px", alignItems: "center", padding: "6px 0", borderBottom: "1px solid var(--linea-suave)"}});
+      const fila = el("div", {style: {display: "grid", gridTemplateColumns: estrecho ? "minmax(0,1fr)" : "minmax(140px,220px) 1fr", gap: estrecho ? "0" : "14px", alignItems: "center", padding: estrecho ? "10px 0 6px" : "6px 0", borderBottom: "1px solid var(--linea-suave)"}});
       fila.append(el("div", {style: {fontSize: "14px", color: "var(--tinta-2)"}, text: def.n}));
-      const w = Math.max(200, ancho - 240), h = 34;
+      const w = estrecho ? Math.max(240, ancho) : Math.max(200, ancho - 240), h = estrecho ? 48 : 34, cy = estrecho ? 24 : 11;
       const x = d3.scaleLinear().domain([d[0], d[d.length - 1]]).range([8, w - 8]);
       const svg = d3.create("svg").attr("viewBox", `0 0 ${w} ${h}`).style("width", "100%").attr("role", "img").attr("aria-label", def.n);
       const med = d3.quantileSorted(d, .5);
-      svg.append("line").attr("x1", x(med)).attr("x2", x(med)).attr("y1", 2).attr("y2", h - 12).attr("stroke", "#6f7680").attr("stroke-width", 1.5);
+      svg.append("line").attr("x1", x(med)).attr("x2", x(med)).attr("y1", estrecho ? 13 : 2).attr("y2", h - 12).attr("stroke", "#6f7680").attr("stroke-width", 1.5);
       const puntos = SECC.map(f => f.properties).sort((a, b) => (miem.has(a.num) ? 1 : 0) - (miem.has(b.num) ? 1 : 0));
-      svg.selectAll("circle").data(puntos).join("circle").attr("cx", q => x(q[k])).attr("cy", q => miem.has(q.num) ? 11 : 11 + ((q.num * 7) % 9) - 4)
+      svg.selectAll("circle").data(puntos).join("circle").attr("cx", q => x(q[k])).attr("cy", q => miem.has(q.num) ? cy : cy + ((q.num * 7) % 9) - 4)
         .attr("r", q => miem.has(q.num) ? 6 : 3.6).attr("fill", q => miem.has(q.num) ? "#d39b00" : "#9e1b32")
         .attr("fill-opacity", q => miem.has(q.num) ? 1 : .35).attr("stroke", q => miem.has(q.num) ? "#1d2127" : "none").style("cursor", "pointer")
         .on("pointermove", (ev, q) => tipMostrar(ev, el("div", {}, el("div", {class: "tt", text: `Sección ${q.num}`}), el("div", {class: "nota", text: q.zona, style: {marginTop: 0}}), tipFila(def.c, def.f(q[k]), null))))
@@ -895,7 +895,7 @@ function tiras(cont, claves) {
         .on("click", (ev, q) => seleccionar({tipo: "s", id: q.num}));
       svg.append("text").attr("class", "etq-dato").attr("x", 8).attr("y", h - 1).text(def.f(d[0]));
       svg.append("text").attr("class", "etq-dato").attr("x", w - 8).attr("y", h - 1).attr("text-anchor", "end").text(def.f(d[d.length - 1]));
-      svg.append("text").attr("class", "etq-dato").attr("x", x(med)).attr("y", h - 1).attr("text-anchor", "middle").text("mediana " + def.f(med));
+      svg.append("text").attr("class", "etq-dato").attr("x", estrecho ? Math.min(Math.max(x(med), 64), w - 64) : x(med)).attr("y", estrecho ? 9 : h - 1).attr("text-anchor", "middle").text("mediana " + def.f(med));
       fila.append(el("div", {}, svg.node()));
       cont.append(fila);
     }
@@ -1083,11 +1083,21 @@ function construyeCarril() {
   });
 }
 
+/* breve señal visual al cambiar de hoja: barra fina arriba y entrada suave del contenido */
+function animaCambio(hoja) {
+  const b = $("#carga-hoja");
+  for (const n of [b, hoja]) if (n) n.classList.remove(n === b ? "activa" : "entrando");
+  void document.body.offsetWidth;
+  if (b) b.classList.add("activa");
+  if (hoja) hoja.classList.add("entrando");
+}
 function irA(h, {desplazar = true} = {}) {
   ocultaPista();
   if (!ORDEN.includes(h)) h = "inicio";
+  const cambia = ESTADO.hoja !== h || !INICIADAS.size;
   ESTADO.hoja = h;
   for (const s of $$(".hoja")) s.hidden = s.id !== "h-" + h;
+  if (cambia) animaCambio($("#h-" + h));
   for (const b of $$(".parada")) {
     const act = b.dataset.hoja === h;
     b.toggleAttribute("aria-current", act);
@@ -1127,6 +1137,11 @@ document.addEventListener("click", ev => {
   if (b) { ev.preventDefault(); irA(b.dataset.ir); }
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") $("#carril").classList.remove("abierto"); });
+/* en el móvil, tocar fuera del menú de hojas lo cierra */
+$("#velo-menu").addEventListener("click", () => {
+  $("#carril").classList.remove("abierto");
+  $("#abrir-menu").setAttribute("aria-expanded", "false");
+});
 
 /* ===================================================================== buscador */
 function construyeBuscador() {
@@ -1461,14 +1476,16 @@ INICIO.servicios = () => {
     leyenda: [{nombre: "a menos de 300 m", color: "#5c1020", tipo: "caja"}, {nombre: "a menos de 500 m (umbral del trabajo)", color: "#d9687c", tipo: "caja"}, {nombre: "a menos de 1 km (referencia de 15 minutos)", color: "#f3cbd3", tipo: "caja"}]});
   alRedimensionar(lienzo, ancho => {
     lienzo.replaceChildren();
-    const datos = DATOS.acceso, fila = 34, m = {t: 4, r: 112, b: 22, l: Math.min(170, ancho * .32)};
+    const estrecho = ancho < 520;
+    const datos = DATOS.acceso, fila = estrecho ? 48 : 34, m = estrecho ? {t: 4, r: 104, b: 22, l: 4} : {t: 4, r: 112, b: 22, l: Math.min(170, ancho * .32)};
+    const nt = ancho - m.l - m.r < 220 ? 3 : 5;
     const alto = m.t + m.b + datos.length * fila;
     const svg = d3.select(lienzo).append("svg").attr("viewBox", `0 0 ${ancho} ${alto}`).attr("role", "img").attr("aria-label", "Viviendas con cada servicio cerca");
     const x = d3.scaleLinear().domain([0, 100]).range([m.l, ancho - m.r]);
-    svg.append("g").attr("class", "rejilla-g").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(alto - m.t - m.b)).tickFormat(""));
-    svg.append("g").attr("class", "eje").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(5).tickSizeOuter(0).tickFormat(v => v + " %"));
+    svg.append("g").attr("class", "rejilla-g").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(nt).tickSize(-(alto - m.t - m.b)).tickFormat(""));
+    svg.append("g").attr("class", "eje").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(nt).tickSizeOuter(0).tickFormat(v => v + " %"));
     datos.forEach((d, i) => {
-      const y = m.t + i * fila + 7, h = 18;
+      const y = m.t + i * fila + (estrecho ? 21 : 7), h = 18;
       const g = svg.append("g").style("cursor", "default")
         .on("pointermove", ev => tipMostrar(ev, el("div", {}, el("div", {class: "tt", text: d[0]}), tipFila("Distancia mediana", num(d[1], 0) + " m", null),
           tipFila("A menos de 300 m", pct(d[2]), "#5c1020", false), tipFila("A menos de 500 m", pct(d[3]), "#d9687c", false), tipFila("A menos de 1 km", pct(d[4]), "#f3cbd3", false))))
@@ -1476,7 +1493,7 @@ INICIO.servicios = () => {
       g.append("rect").attr("x", m.l).attr("y", y).attr("width", x(d[4]) - m.l).attr("height", h).attr("rx", 3).attr("fill", "#f3cbd3");
       g.append("rect").attr("x", m.l).attr("y", y).attr("width", x(d[3]) - m.l).attr("height", h).attr("rx", 3).attr("fill", "#d9687c");
       g.append("rect").attr("x", m.l).attr("y", y).attr("width", x(d[2]) - m.l).attr("height", h).attr("rx", 3).attr("fill", "#5c1020");
-      g.append("text").attr("class", "etq-dato").attr("x", m.l - 8).attr("y", y + 13).attr("text-anchor", "end").style("fill", "#1d2127").text(d[0]);
+      g.append("text").attr("class", "etq-dato").attr("x", estrecho ? m.l : m.l - 8).attr("y", estrecho ? y - 6 : y + 13).attr("text-anchor", estrecho ? "start" : "end").style("fill", "#1d2127").text(d[0]);
       g.append("text").attr("class", "etq-dato").attr("x", x(d[4]) + 6).attr("y", y + 13).text("mediana " + num(d[1], 0) + " m");
       if (x(d[3]) - x(d[2]) > 40) g.append("text").attr("class", "etq-dato").attr("x", x(d[3]) - 5).attr("y", y + 13).attr("text-anchor", "end").style("fill", "#fff").text(num(d[3], 0) + " %");
     });
@@ -1490,18 +1507,26 @@ INICIO.servicios = () => {
   function dibujaQ(ancho) {
     lienzoQ.replaceChildren();
     const sel = ESTADO.sel, qSel = sel && sel.tipo === "s" ? POR_NUM.get(sel.id).properties.q : null;
-    const filas = DATOS.acceso_q.filas, banda = 70, m = {t: 4, r: 40, b: 22, l: Math.min(190, ancho * .36)};
+    const estrecho = ancho < 520;
+    const filas = DATOS.acceso_q.filas, banda = estrecho ? 86 : 70, m = estrecho ? {t: 4, r: 40, b: 22, l: 4} : {t: 4, r: 40, b: 22, l: Math.min(190, ancho * .36)};
+    const nt = ancho - m.l - m.r < 220 ? 3 : 5;
     const alto = m.t + m.b + filas.length * banda;
     const svg = d3.select(lienzoQ).append("svg").attr("viewBox", `0 0 ${ancho} ${alto}`).attr("role", "img").attr("aria-label", "Viviendas cerca de cada servicio según la renta");
     const x = d3.scaleLinear().domain([0, 100]).range([m.l, ancho - m.r]);
-    svg.append("g").attr("class", "rejilla-g").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(alto - m.t - m.b)).tickFormat(""));
-    svg.append("g").attr("class", "eje").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(5).tickSizeOuter(0).tickFormat(v => v + " %"));
+    svg.append("g").attr("class", "rejilla-g").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(nt).tickSize(-(alto - m.t - m.b)).tickFormat(""));
+    svg.append("g").attr("class", "eje").attr("transform", `translate(0,${alto - m.b})`).call(d3.axisBottom(x).ticks(nt).tickSizeOuter(0).tickFormat(v => v + " %"));
     filas.forEach(([nombre, vals], i) => {
-      const y0 = m.t + i * banda + 4;
+      const y0 = m.t + i * banda + (estrecho ? 20 : 4);
       const partes = nombre.match(/^(.*?)\s+(a menos de .*|en 300 m.*)$/) || [null, nombre, ""];
-      const t = svg.append("text").attr("class", "etq-dato").attr("x", m.l - 8).attr("y", y0 + 26).attr("text-anchor", "end").style("fill", "#1d2127");
-      t.append("tspan").attr("x", m.l - 8).text(partes[1]);
-      if (partes[2]) t.append("tspan").attr("x", m.l - 8).attr("dy", "1.2em").style("fill", "#6f7680").text(partes[2]);
+      if (estrecho) {
+        const t = svg.append("text").attr("class", "etq-dato").attr("x", m.l).attr("y", y0 - 6).style("fill", "#1d2127");
+        t.append("tspan").text(partes[1]);
+        if (partes[2]) t.append("tspan").style("fill", "#6f7680").text(" " + partes[2]);
+      } else {
+        const t = svg.append("text").attr("class", "etq-dato").attr("x", m.l - 8).attr("y", y0 + 26).attr("text-anchor", "end").style("fill", "#1d2127");
+        t.append("tspan").attr("x", m.l - 8).text(partes[1]);
+        if (partes[2]) t.append("tspan").attr("x", m.l - 8).attr("dy", "1.2em").style("fill", "#6f7680").text(partes[2]);
+      }
       vals.forEach((v, q) => {
         const y = y0 + q * 12;
         svg.append("rect").attr("x", m.l).attr("y", y).attr("width", Math.max(1, x(v) - m.l)).attr("height", 10).attr("rx", 2).attr("fill", colQ[q])
@@ -1552,7 +1577,7 @@ INICIO.tipos = () => {
 INICIO.desigualdad = () => {
   const d = DATOS.desig;
   cifras($("#cifras-desig"), [[num(d.gini, 3), "índice de Gini de la renta entre secciones en 2023 (0 sería igualdad total)"],
-    [num(d.cociente, 2) + " veces", "la renta del 20 % de la población de las secciones más ricas frente al 20 % de las más pobres"],
+    [num(d.cociente, 2) + " veces", "la renta del 20 % de la población de las secciones de más renta frente al 20 % de las de menos renta"],
     [num(100 - d.entre_distritos, 0) + " %", "de la desigualdad entre secciones está dentro de los distritos"],
     [eur(d.media_ciudad), "renta media por unidad de consumo de Logroño (2023)"]]);
   // Lorenz
@@ -1719,7 +1744,31 @@ INICIO.metodo = () => {
   galerias("metodo");
 };
 
+/* tablas más anchas que la pantalla: pista discreta y sombra en el borde */
+function preparaDeslizables() {
+  for (const t of $$(".tabla-cont")) {
+    if (t.closest(".desliza-marco")) continue;
+    const marco = el("div", {class: "desliza-marco"}), caja = el("div", {class: "desliza-caja"});
+    const pista = el("div", {class: "desliza-pista", "aria-hidden": "true"}, "Desliza para ver más columnas", el("span", {class: "flecha", text: "→"}));
+    t.before(marco);
+    marco.append(pista, caja);
+    caja.append(t);
+    const mira = () => {
+      const sobra = t.scrollWidth - t.clientWidth;
+      marco.classList.toggle("desliza", sobra > 4);
+      marco.classList.toggle("hay-izq", sobra > 4 && t.scrollLeft > 4);
+      marco.classList.toggle("hay-der", sobra > 4 && t.scrollLeft < sobra - 4);
+    };
+    t.addEventListener("scroll", () => { if (t.scrollLeft > 12) marco.classList.add("movido"); mira(); }, {passive: true});
+    const ro = new ResizeObserver(mira);
+    ro.observe(t);
+    new MutationObserver(() => { if (t.firstElementChild) ro.observe(t.firstElementChild); mira(); }).observe(t, {childList: true});
+    mira();
+  }
+}
+
 /* ===================================================================== arranque */
+preparaDeslizables();
 construyeCarril();
 construyeBuscador();
 const H0 = leeHash();

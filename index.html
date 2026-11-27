@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="assets/estilo.css">
 </head>
 <body>
+<div class="carga-hoja" id="carga-hoja" aria-hidden="true"></div>
 <div class="franja" aria-hidden="true"><svg viewBox="0 0 62 62" preserveAspectRatio="none"><polygon points="32,0 62,0 62,30" fill="#fff"/><polygon points="0,0 30,0 62,32 62,62" fill="#9e1b32"/></svg></div>
 <div class="marco">
   <nav class="carril" id="carril" aria-label="Hojas del panel">
@@ -25,10 +26,11 @@
       Trabajo de Fin de Máster. Máster Universitario en Ciencia de Datos y Aprendizaje Automático, Universidad de La Rioja.
     </div>
   </nav>
+  <div class="velo-menu" id="velo-menu" aria-hidden="true"></div>
 
   <div class="cuerpo">
     <div class="barra">
-      <button class="menu" id="abrir-menu" aria-controls="carril" aria-expanded="false">Hojas</button>
+      <button class="menu" id="abrir-menu" aria-controls="carril" aria-expanded="false" aria-label="Hojas"><svg class="ic-menu" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1.5h16M1 7h16M1 12.5h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Hojas</span></button>
       <div class="buscador" role="search">
         <span class="etq-buscar" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar</span></span>
         <label class="oculto" for="buscar">Buscar una sección, un barrio o un distrito de Logroño, o un municipio de La Rioja</label>
