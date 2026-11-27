@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivienda en Logroño y La Rioja</title>
+<meta name="description" content="Panel de datos públicos sobre el mercado de la vivienda en La Rioja y sobre Logroño por secciones censales, a partir de un Trabajo de Fin de Máster.">
+<meta name="author" content="Millán Zalduendo Lafuente">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<div class="franja" aria-hidden="true"><svg viewBox="0 0 62 62" preserveAspectRatio="none"><polygon points="32,0 62,0 62,30" fill="#fff"/><polygon points="0,0 30,0 62,32 62,62" fill="#9e1b32"/></svg></div>
+<div class="marco">
+  <nav class="carril" id="carril" aria-label="Hojas del panel">
+    <div class="marca">
+      <div class="t1">Vivienda en Logroño y La Rioja</div>
+      <div class="t2">Datos públicos, de la comunidad a la sección censal</div>
+    </div>
+    <ol class="rio-nav" id="rio-nav"></ol>
+    <div class="pie-carril">
+      <b>Millán Zalduendo Lafuente</b>
+      Trabajo de Fin de Máster. Máster Universitario en Ciencia de Datos y Aprendizaje Automático, Universidad de La Rioja.
+    </div>
+  </nav>
+
+  <div class="cuerpo">
+    <div class="barra">
+      <button class="menu" id="abrir-menu" aria-controls="carril" aria-expanded="false">Hojas</button>
+      <div class="buscador" role="search">
+        <span class="etq-buscar" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Buscar</span></span>
+        <label class="oculto" for="buscar">Buscar una sección, un barrio o un distrito de Logroño, o un municipio de La Rioja</label>
+        <input id="buscar" type="search" autocomplete="off" placeholder="Busca un barrio, una sección (por ejemplo, 37) o un municipio"
+               role="combobox" aria-expanded="false" aria-controls="sugerencias" aria-autocomplete="list">
+        <ul class="sugerencias" id="sugerencias" role="listbox" hidden></ul>
+        <div class="pista-buscar" id="pista-buscar" role="note" hidden><b>Empieza por aquí</b>Escribe un barrio, una sección o un distrito de Logroño, o un municipio de La Rioja, y el panel te lleva a sus datos.<span class="atajo"> Desde cualquier hoja puedes pulsar <kbd>/</kbd> para buscar.</span><button type="button" id="pista-cerrar" aria-label="Cerrar el aviso">×</button></div>
+      </div>
+      <div class="chip-sel" id="chip-sel" aria-live="polite"><span id="chip-texto"></span><button id="chip-quitar" aria-label="Quitar la selección">×</button></div>
+      <div class="espacio"></div>
+      <div class="autor"><span class="lema">Un trabajo de fin de máster con datos públicos</span><span class="anios">Cada gráfico indica su fuente y su periodo</span></div>
+    </div>
+
+    <main id="principal">
+<p id="carga" class="entrada" style="padding:40px 0">Cargando el panel…</p>
+
+<!-- ============================================================ 1. INICIO -->
+<section class="hoja" id="h-inicio" data-titulo="Inicio" aria-labelledby="t-inicio">
+  <div class="portada">
+    <div>
+      <h1 id="t-inicio">La vivienda en Logroño y La Rioja, sección a sección</h1>
+      <p class="entrada">Cuánto cuesta comprar y alquilar, quién vive en cada barrio, qué tiene cerca y cuánto se parecen entre sí las zonas de la ciudad. Todo con datos públicos y abiertos, desde la comunidad autónoma hasta las 109 secciones censales de Logroño. El análisis por secciones censales se ha hecho solo para Logroño; del resto de La Rioja hay datos por municipio.</p>
+      <p class="entrada">Este panel resume un Trabajo de Fin de Máster. Se puede leer de principio a fin, como un relato, o ir directamente a un barrio: búscalo arriba o pulsa sobre el mapa.</p>
+      <div class="controles" style="margin-top:22px">
+        <button class="boton lleno" data-ir="fuentes">Empezar por el principio</button>
+        <button class="boton" data-ir="renta">Ir al mapa de Logroño</button>
+      </div>
+    </div>
+    <div>
+      <div id="mapa-inicio"></div>
+    </div>
+  </div>
+
+  <div class="bloque" style="margin-top:30px">
+    <h2>Seis cosas que cuentan los datos</h2>
+    <p class="intro">Cada una lleva a la hoja donde se explica con más detalle.</p>
+    <ul class="lista-claves" id="claves-inicio"></ul>
+  </div>
+
+  <div class="bloque">
+    <h2>Cómo usar el panel</h2>
+    <div class="rejilla r3">
+      <div><h3>Elige un lugar</h3><p>Pulsa una sección en cualquier mapa o búscala por su número, su barrio o su distrito. El mapa se acerca a ella y las cifras de la hoja pasan a ser las suyas.</p></div>
+      <div><h3>La selección te acompaña</h3><p>Lo que eliges se mantiene al cambiar de hoja: verás la misma sección en los mapas de renta, población, servicios o tipos de barrio. Se quita con la × de la barra superior.</p></div>
+      <div><h3>Sube y baja de escala</h3><p>Los mapas se pueden ver por sección, por barrio o por distrito. Al pulsar un barrio o un distrito se abren sus secciones; la ruta de arriba a la izquierda del mapa sirve para volver.</p></div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>Quién lo ha hecho</h2>
+    <div class="creditos">
+      <div><b>Autor</b>Millán Zalduendo Lafuente</div>
+      <div><b>Tutor</b>Ángel Luis Rubio García</div>
+      <div><b>Trabajo</b>Trabajo de Fin de Máster, Máster Universitario en Ciencia de Datos y Aprendizaje Automático, Universidad de La Rioja, curso 2026/2027</div>
+      <div><b>Datos</b>INE, Ministerio de Vivienda y Agenda Urbana, Dirección General del Catastro, Banco de España, Banco Central Europeo, Eurostat, ESA WorldCover y OpenStreetMap</div>
+    </div>
+    <p class="aviso">Es un panel divulgativo hecho con datos públicos y no una estadística oficial. Antes de sacar conclusiones conviene leer la hoja de metodología y límites y, si se van a usar en un trabajo o en una noticia, la memoria completa del TFM.</p>
+  </div>
+  <div class="siguiente" data-sig="fuentes"></div>
+</section>
+
+<!-- ============================================================ 2. FUENTES -->
+<section class="hoja" id="h-fuentes" data-titulo="Las fuentes" hidden aria-labelledby="t-fuentes">
+  <header>
+    <h1 id="t-fuentes">Hay muchos datos, y no todos miden lo mismo</h1>
+    <p class="entrada">Para estudiar la vivienda en La Rioja se han revisado 26 fuentes o grupos de fuentes, y 19 se han descargado y tratado. Vienen de organismos estadísticos, ministerios, notarios, registradores, sociedades de tasación, portales inmobiliarios y proyectos cartográficos abiertos. Antes de mirar ninguna cifra conviene saber de dónde sale, porque dos datos de «precio de la vivienda» pueden decir cosas muy distintas.</p>
+  </header>
+
+  <div class="bloque">
+    <h2>Cuatro momentos de una compraventa</h2>
+    <p class="intro">Una misma venta deja rastro varias veces, y cada fuente la recoge en un momento distinto. Pulsa cada etapa para ver qué fuentes la miden y qué hay que tener en cuenta.</p>
+    <div class="recorrido" id="recorrido"></div>
+    <div class="etapa-det" id="etapa-det" aria-live="polite"></div>
+  </div>
+
+  <div class="bloque">
+    <h2>Un mismo mercado, tres ritmos</h2>
+    <div class="grafico" id="g-comp"></div>
+    <details class="explica"><summary>¿Por qué no coinciden el índice, la tasación y el precio escriturado?</summary>
+      <div class="dentro">El índice del INE (IPV) sigue el precio escriturado de viviendas comparables, así que no sube porque un trimestre se vendan pisos más grandes o mejor situados. El valor tasado es una valoración técnica y prudente que solo existe cuando se pide una hipoteca, y suaviza los movimientos del mercado. El valor medio escriturado del Ministerio es una media simple de las operaciones del trimestre y oscila mucho cuando son pocas. Los portales inmobiliarios publican además el precio que piden los vendedores, pero sus cifras no se pueden reutilizar y no se muestran en este panel. Ninguno es «el verdadero precio»: miden cosas distintas, en momentos distintos y sobre viviendas distintas.</div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <h2>Según la fuente que se elija, el mensaje cambia</h2>
+    <p class="intro">El alquiler de Logroño entre 2015 y 2024 sirve de ejemplo. Las dos fuentes salen de las declaraciones del IRPF, pero una sigue siempre a viviendas comparables y la otra resume los contratos declarados cada año.</p>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-alq-fuentes"></div>
+      <div>
+        <div class="cifras" id="cifras-alq"></div>
+        <details class="explica" open><summary>¿Cuál de las dos tiene razón?</summary>
+          <div class="dentro">Las dos. El índice del INE (IPVA) compara cada año viviendas parecidas, así que mide cuánto se ha encarecido el alquiler. La mediana de SERPAVI resume los alquileres declarados cada año y sube también si cambian las viviendas que se alquilan, por ejemplo si se alquilan más pisos nuevos o mejor situados. Para saber cuánto ha subido, mejor el IPVA; para conocer el nivel en euros de una zona concreta, SERPAVI.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>Las 26 fuentes revisadas</h2>
+    <p class="intro">Cada fila es una fuente o un grupo de fuentes. La granularidad territorial es el nivel geográfico más fino al que llega el dato; la temporal, el periodo al que se refiere cada dato. La ficha completa de cada una está en el anexo A de la memoria.</p>
+    <div class="controles" id="filtros-catalogo"></div>
+    <div class="tabla-cont" id="tabla-catalogo" style="max-height:520px"></div>
+  </div>
+
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="cobertura_temporal_fuentes,rioja_precios_tasas,rioja_precios_desfases,rioja_ipv_tasado_dispersion,alquiler_ipva_serpavi_municipios"></div>
+  </div>
+  <div class="siguiente" data-sig="comprar"></div>
+</section>
+
+<!-- ============================================================ 3. COMPRAR -->
+<section class="hoja" id="h-comprar" data-titulo="La Rioja: comprar" hidden aria-labelledby="t-comprar">
+  <header>
+    <h1 id="t-comprar">La Rioja: precios y compraventas</h1>
+    <p class="entrada">La estadística pública describe bien cómo evoluciona el mercado en el conjunto de La Rioja, con series trimestrales y mensuales desde 2003 o 2007. Lo que no da es el precio de compraventa por barrios: el índice oficial del INE no baja de la comunidad autónoma, y el valor tasado en euros del Ministerio solo se publica para los municipios de más de 25.000 habitantes, que en La Rioja se reducen a Logroño.</p>
+  </header>
+  <div class="controles" id="filtro-tiempo"></div>
+
+  <div class="bloque">
+    <h2>Cuánto ha subido el precio</h2>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-ipv"></div>
+      <div class="grafico" id="g-ipv-ccaa"></div>
+    </div>
+    <details class="explica"><summary>Qué es el Índice de Precios de Vivienda (IPV)</summary>
+      <div class="dentro">Es el indicador oficial del INE sobre la evolución del precio de la vivienda libre. Se calcula con las escrituras de compraventa de los notarios y corrige el efecto composición: si un trimestre se venden más pisos grandes o céntricos, el índice no sube por eso. Por eso no da un precio en euros, sino un número índice: 100 es el nivel medio de 2025, y 120 quiere decir un 20 % más caro que entonces.</div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <div class="rejilla r2">
+      <div class="grafico" id="g-ipv-nu"></div>
+      <div class="grafico" id="g-vt"></div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>Cuántas viviendas se venden</h2>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-etdp"></div>
+      <div class="grafico" id="g-etdp-anual"></div>
+    </div>
+    <div class="rejilla r2" style="margin-top:26px">
+      <div class="grafico" id="g-notaria-registro"></div>
+      <div class="grafico" id="g-trans-valor"></div>
+    </div>
+    <details class="explica"><summary>Notaría y registro: la misma venta, contada dos veces</summary>
+      <div class="dentro">El Ministerio cuenta las compraventas cuando se firman ante notario; el INE, cuando se inscriben en el Registro de la Propiedad, semanas o meses después. Por eso las dos series se parecen mucho pero la registral va, de media, un trimestre por detrás (la correlación sube de 0,75 a 0,91 al compararlas con ese desfase).</div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <h2>Hipotecas, tipos de interés y suelo</h2>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-hip"></div>
+      <div class="grafico" id="g-hip-imp"></div>
+      <div class="grafico" id="g-tipos"></div>
+      <div class="grafico" id="g-suelo"></div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>España en Europa</h2>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-hpi"></div>
+      <div><p class="intro" id="txt-hpi"></p></div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="etdp_pesos,ratio_etdp_mivau,hipotecas_por_compraventa"></div>
+  </div>
+  <div class="siguiente" data-sig="alquilar"></div>
+</section>
+
+<!-- ============================================================ 4. ALQUILER Y MUNICIPIOS -->
+<section class="hoja" id="h-alquilar" data-titulo="La Rioja: alquiler y municipios" hidden aria-labelledby="t-alquilar">
+  <header>
+    <h1 id="t-alquilar">Alquiler, renta y vivienda en los municipios riojanos</h1>
+    <p class="entrada">El alquiler está mejor cubierto que la compraventa: el Ministerio publica el alquiler declarado de 35 municipios riojanos y el INE, la renta de los hogares de 112 municipios en 2023. Elige un municipio para ver su ficha; también puedes pulsarlo en cualquiera de las clasificaciones.</p>
+  </header>
+  <div class="controles">
+    <label for="sel-mun">Municipio</label>
+    <select class="sel" id="sel-mun"></select>
+  </div>
+
+  <div class="bloque">
+    <div class="rejilla r-mapa">
+      <div>
+        <h2 id="mun-titulo"></h2>
+        <div class="cifras" id="mun-cifras"></div>
+        <div class="rejilla r2" style="margin-top:22px">
+          <div class="grafico" id="g-mun-alq"></div>
+          <div class="grafico" id="g-mun-renta"></div>
+          <div class="grafico" id="g-mun-trans"></div>
+          <div class="grafico" id="g-mun-vut"></div>
+        </div>
+      </div>
+      <div>
+        <div class="grafico" id="g-rank-alq"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <div class="rejilla r2">
+      <div class="grafico" id="g-rank-renta"></div>
+      <div class="grafico" id="g-rank-vacias"></div>
+    </div>
+    <details class="explica"><summary>Viviendas vacías y de uso esporádico: qué quiere decir</summary>
+      <div class="dentro">El censo de 2021 clasifica las viviendas con el consumo eléctrico y los registros administrativos. Una vivienda es vacía si no tiene a nadie empadronado y apenas consume electricidad; de uso esporádico, si no tiene empadronados pero sí algo de consumo, como una segunda residencia. Solo se publica para los municipios de más de 1.000 habitantes; el resto aparece agrupado.</div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <h2>El alquiler en España</h2>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-ipc-alq"></div>
+      <div class="grafico" id="g-vut-rioja"></div>
+    </div>
+    <details class="explica"><summary>IPC del alquiler: por qué sube menos que otras fuentes</summary>
+      <div class="dentro">El IPC mide lo que pagan todos los contratos en vigor, también los firmados hace años, que solo se actualizan una vez al año. Por eso reacciona despacio. Entre 2015 y 2022 el alquiler creció un 6,4 % según el IPC y alrededor de un 16 % según el índice del INE basado en el IRPF (Khametshin y otros, 2024).</div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="serpavi_logrono,serpavi_distribucion_espana,ipva_municipios_rioja,ipva_ccaa_variacion,ipc_alquiler,adrh_municipios_rioja,vut_municipios_rioja"></div>
+  </div>
+  <div class="siguiente" data-sig="renta"></div>
+</section>
+
+<!-- ============================================================ 5. RENTA Y ALQUILER -->
+<section class="hoja" id="h-renta" data-titulo="Logroño: renta y alquiler" hidden aria-labelledby="t-renta">
+  <header>
+    <h1 id="t-renta">Logroño: un sur de renta alta y un este de renta baja</h1>
+    <p class="entrada">Las secciones censales son la unidad más pequeña con datos de renta: Logroño tiene 109, con entre 600 y 2.700 habitantes cada una (la mitad, con más de 1.250). El análisis por secciones de esta hoja y de las siguientes se ha hecho solo para Logroño. La renta y el alquiler no se reparten al azar: las secciones vecinas se parecen más de lo que cabría esperar, pero los mapas de renta y de alquiler no son iguales. Renta y alquiler de 2023.</p>
+  </header>
+  <div class="bloque">
+    <div class="rejilla r-mapa">
+      <div id="mapa-renta"></div>
+      <div id="ficha-renta" class="ficha"></div>
+    </div>
+    <details class="explica"><summary>Renta por unidad de consumo y alquiler mediano: qué son</summary>
+      <div class="dentro"><p><strong>Renta por unidad de consumo.</strong> Divide la renta de cada hogar entre sus «unidades de consumo»: 1 para el primer adulto, 0,5 para cada persona de 14 años o más y 0,3 para cada menor. Así se comparan hogares de distinto tamaño: una familia de cuatro necesita más renta que una persona sola, pero no cuatro veces más. Es renta neta del año 2023, del Atlas de Distribución de Renta de los Hogares del INE.</p>
+      <p><strong>Alquiler mediano.</strong> El alquiler mensual por metro cuadrado de los pisos (vivienda colectiva) que deja por debajo a la mitad de los contratos declarados en el IRPF de 2023. Lo publica el Ministerio (SERPAVI) solo para las secciones con al menos diez contratos. Son rentas declaradas, de contratos nuevos y antiguos, no precios de anuncio.</p></div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <h2>¿Se parecen las secciones vecinas?</h2>
+    <p class="intro">Si la renta se repartiera al azar por la ciudad, saber la renta de una sección no diría nada de la de sus vecinas. No es así. Datos de 2023.</p>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-moran"></div>
+      <div class="grafico" id="g-renta-alq"></div>
+    </div>
+    <details class="explica"><summary>Qué mide el I de Moran</summary>
+      <div class="dentro"><p>Mide si las zonas vecinas se parecen entre sí. Vale cerca de 0 si los valores están repartidos al azar y se acerca a 1 cuanto más se agrupan los valores parecidos. En el gráfico de la izquierda cada punto es una sección: en horizontal, su renta; en vertical, la media de sus vecinas (las dos en desviaciones respecto a la media). La pendiente de la recta es el I de Moran: 0,50 en la renta y 0,34 en el alquiler. Se consideran vecinas las secciones que comparten algún punto del borde.</p></div>
+    </details>
+  </div>
+
+  <div class="bloque">
+    <h2>¿Dónde se agrupan la renta alta y la baja?</h2>
+    <p class="intro">El I de Moran dice que las secciones parecidas tienden a estar juntas, pero no dónde. Los mapas de agrupaciones (LISA) lo señalan sección a sección: solo se colorean las secciones que forman una agrupación estadísticamente significativa con sus vecinas; el resto queda en gris. Renta y alquiler de 2023.</p>
+    <div class="rejilla r-mapa">
+      <div id="mapa-lisa"></div>
+      <div>
+        <div class="cifras" id="cifras-lisa"></div>
+        <details class="explica" open><summary>Cómo leer el mapa de agrupaciones</summary>
+          <div class="dentro"><p>«Alto rodeado de alto» es una sección con un valor alto cuyas vecinas también lo tienen alto, y «bajo rodeado de bajo», lo contrario. Las otras dos clases señalan las pocas secciones que se distinguen de su entorno.</p>
+          <p>Una sección se marca solo si supera una prueba estadística (valor p menor que 0,05: si no hubiera ninguna agrupación real, un resultado así saldría por azar menos de una vez de cada veinte). Con 109 pruebas, unas cinco podrían salir por azar. El contorno exacto de las agrupaciones depende de cómo se definen las vecinas; la hoja de metodología muestra qué parte se mantiene con otras definiciones.</p></div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="logrono_esfuerzo,adrh_logrono_secciones,serpavi_secciones_logrono,logrono_moran_dispersion,logrono_referencia"></div>
+  </div>
+  <div class="siguiente" data-sig="poblacion"></div>
+</section>
+
+<!-- ============================================================ 6. POBLACIÓN Y VIVIENDAS -->
+<section class="hoja" id="h-poblacion" data-titulo="Logroño: población y viviendas" hidden aria-labelledby="t-poblacion">
+  <header>
+    <h1 id="t-poblacion">Quién vive en cada barrio y cómo son sus casas</h1>
+    <p class="entrada">La edad de los edificios marca la ciudad. El centro consolidado es denso, antiguo y con una población de más edad; los barrios recientes de la periferia son menos densos, con bloques de más viviendas y población más joven. En la sección mediana, más de la mitad de las viviendas es anterior a 1980.</p>
+  </header>
+  <div class="bloque">
+    <div class="rejilla r-mapa">
+      <div id="mapa-poblacion"></div>
+      <div id="ficha-poblacion" class="ficha"></div>
+    </div>
+  </div>
+  <div class="bloque">
+    <h2>¿Dónde queda cada sección?</h2>
+    <p class="intro">Cada punto es una de las 109 secciones. La seleccionada aparece en oro; la línea vertical marca la mediana de la ciudad. Población y hogares de 2023 (INE); edificios y viviendas según el Catastro, con datos obtenidos en octubre de 2026.</p>
+    <div id="tiras-poblacion"></div>
+    <details class="explica"><summary>Media, mediana y por qué aquí se usa tanto la mediana</summary>
+      <div class="dentro">La <strong>mediana</strong> es el valor que deja la mitad de los casos por debajo y la mitad por encima. A diferencia de la media, no se deja arrastrar por unos pocos valores extremos: si en una calle viven nueve personas con 20.000 € y una con un millón, la media sale de unos 118.000 € y la mediana sigue en 20.000 €. Los mapas usan cinco colores con el mismo número de secciones cada uno (quintiles): cada color reúne una quinta parte de las secciones.</div>
+    </details>
+    <details class="explica"><summary>Por qué el año 1980 y qué es la «vivienda no principal»</summary>
+      <div class="dentro"><p>La primera norma que obligó a aislar térmicamente los edificios (la NBE-CT-79) se aprobó a finales de 1979, así que las viviendas anteriores a 1980 se construyeron, en general, sin aislamiento.</p>
+      <p>La vivienda no principal es una aproximación: compara los hogares que estima el INE con las viviendas que registra el Catastro. Donde hay más viviendas que hogares, la diferencia son viviendas vacías, segundas residencias o pisos turísticos. Es una medida gruesa, porque mezcla fuentes y fechas distintas.</p></div>
+    </details>
+  </div>
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="catastro_logrono_mapa,catastro_logrono_decadas"></div>
+  </div>
+  <div class="siguiente" data-sig="servicios"></div>
+</section>
+
+<!-- ============================================================ 7. SERVICIOS Y VERDE -->
+<section class="hoja" id="h-servicios" data-titulo="Logroño: servicios y verde" hidden aria-labelledby="t-servicios">
+  <header>
+    <h1 id="t-servicios">Una ciudad de proximidad: casi todo queda a menos de 15 minutos a pie</h1>
+    <p class="entrada">Se ha medido la distancia a pie por las calles, no en línea recta, desde cada edificio de viviendas hasta el supermercado, el centro de salud, el colegio, la farmacia, la parada de autobús y el parque más cercanos. Con la referencia habitual de la «ciudad de los 15 minutos», que aquí se toma como 1 km a pie, Logroño es una ciudad de proximidad en los seis: entre el 86 % y casi el 100 % de las viviendas tiene cada uno a esa distancia. Con un umbral propio y más exigente, de 500 m, que sirve para ver diferencias entre barrios, el centro de salud es el que más lejos queda. La cercanía no sigue a la renta: las secciones con menos renta tienen los servicios más cerca.</p>
+  </header>
+  <div class="aviso-dato" role="note" aria-label="Aviso sobre el arbolado"><span class="ic" aria-hidden="true">!</span><b>Ojo con las cifras de arbolado: se quedan cortas</b><p>El arbolado se ha medido con imágenes de satélite de 2021 (ESA WorldCover), con píxeles de 10 por 10 metros. Ese satélite apenas detecta los árboles sueltos de las calles, las plazas y los patios, así que el arbolado que muestra este panel está por debajo del real, sobre todo en el centro. Las cifras de arbolado son un mínimo: no sirven para saber cuántos árboles tiene un barrio ni para compararlas con inventarios municipales. Las distancias a parques y servicios no tienen este problema.</p></div>
+  <div class="bloque">
+    <div class="rejilla r-mapa">
+      <div id="mapa-servicios"></div>
+      <div id="ficha-servicios" class="ficha"></div>
+    </div>
+  </div>
+  <div class="bloque">
+    <h2>¿A qué distancia quedan los servicios?</h2>
+    <p class="intro">Porcentaje de las viviendas de Logroño que tienen cada servicio a menos de 300 m, 500 m y 1 km a pie (unos 4, 6 a 7 y 12 a 15 minutos). La franja de 1 km corresponde a la referencia de la ciudad de los 15 minutos (Moreno y otros, 2021). La de 500 m es un umbral más exigente que usa este trabajo para que se vean las diferencias entre barrios, no una norma.</p>
+    <div class="grafico" id="g-acceso"></div>
+  </div>
+  <div class="bloque">
+    <h2>¿Depende de la renta del barrio?</h2>
+    <p class="intro">Se ordena la población por la renta de su sección y se divide en cinco grupos del mismo tamaño (quintiles): el primero es el 20 % que vive en las secciones de menos renta.</p>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-quintiles"></div>
+      <div>
+        <div class="cifras" id="cifras-3030"></div>
+        <details class="explica" open><summary>La regla 3-30-300</summary>
+          <div class="dentro">Es una propuesta de urbanismo para medir el verde cercano (Konijnendijk, 2023): ver al menos 3 árboles desde casa, tener un 30 % de cubierta arbórea en el barrio y un parque de al menos una hectárea a menos de 300 m. Aquí se miden las dos últimas con imágenes de satélite (ESA WorldCover, 2021) y con los parques de OpenStreetMap. El satélite, con píxeles de 10 m, no ve bien los árboles sueltos de las calles, así que el arbolado real es mayor que el medido y el 2 % es solo un mínimo.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="logrono_servicios_verde,worldcover_logrono"></div>
+  </div>
+  <div class="siguiente" data-sig="tipos"></div>
+</section>
+
+<!-- ============================================================ 8. TIPOS DE BARRIO -->
+<section class="hoja" id="h-tipos" data-titulo="Logroño: tipos de barrio" hidden aria-labelledby="t-tipos">
+  <header>
+    <h1 id="t-tipos">Tres tipos de barrio según su entorno</h1>
+    <p class="entrada">Si se agrupan las secciones solo por cómo es su entorno físico (densidad, antigüedad, tamaño de los edificios, arbolado y distancia a los servicios) salen tres tipos de barrio: la ciudad compacta, los ensanches recientes y un grupo de edificios pequeños que reúne el casco antiguo y la periferia de baja densidad. Más que por la renta, se distinguen por la edad y la nacionalidad de su población y por la desigualdad de renta dentro de cada sección.</p>
+  </header>
+  <p class="aviso" style="margin:0 0 26px">El entorno se mide con datos de 2021 a 2026 y la renta, la población y el alquiler son de 2023. El arbolado, una de las cinco variables de los tipos, se mide por satélite y apenas recoge los árboles de las calles (véase el aviso de la hoja «Servicios y verde»).</p>
+  <div class="bloque">
+    <div class="rejilla r-mapa">
+      <div id="mapa-tipos"></div>
+      <div id="ficha-tipos" class="ficha"></div>
+    </div>
+  </div>
+  <div class="bloque">
+    <h2>En qué se parecen y en qué no</h2>
+    <p class="intro">Medianas de las secciones de cada tipo. La última columna dice cuánto separa cada indicador a los tres tipos, de 0 (nada) a 1 (todo), y se calcula por separado para cada indicador. Renta, población y alquiler de 2023.</p>
+    <div class="tabla-cont" id="tabla-kw" style="max-height:none"></div>
+    <details class="explica"><summary>Cómo se han hecho los grupos (k-medias y silueta)</summary>
+      <div class="dentro"><p><strong>k-medias</strong> es un método que reparte las secciones en un número fijo de grupos de forma que las de cada grupo se parezcan lo más posible entre sí. No sabe nada de renta ni de población: solo usa las cinco variables del entorno.</p>
+      <p>La <strong>silueta</strong> mide si cada sección está más cerca de su grupo que del grupo vecino, de −1 a 1. Una media de 0,42 indica una estructura débil: los tipos son una simplificación útil de un continuo, con secciones de transición entre ellos, y no grupos nítidos.</p>
+      <p>La columna de separación es la <strong>η² de Kruskal-Wallis</strong>, una prueba que compara los tres grupos sin suponer que los datos siguen una distribución concreta. Una η² de 0,37 en el Gini quiere decir que el tipo de barrio explica en torno a un tercio de las diferencias de desigualdad interna entre secciones; la de 0,01 del alquiler, que el tipo de barrio no dice casi nada del alquiler.</p>
+      <p>Cada η² se calcula con su propio indicador: es la parte de las diferencias de ese indicador entre secciones que coincide con el tipo de barrio. No es un reparto de un total común, así que las de varios indicadores pueden sumar más de 1, igual que los R² de varias regresiones distintas.</p></div>
+    </details>
+  </div>
+  <div class="bloque">
+    <h2>Más gráficos del trabajo</h2>
+    <div class="galeria" data-figs="logrono_perfiles_correlacion,logrono_perfiles_silueta,logrono_perfiles_rasgos,logrono_perfiles_acp,logrono_perfiles_proyecciones,logrono_perfiles_proyecciones_sensibilidad,logrono_perfiles_comparacion"></div>
+  </div>
+  <div class="siguiente" data-sig="desigualdad"></div>
+</section>
+
+<!-- ============================================================ 9. DESIGUALDAD -->
+<section class="hoja" id="h-desigualdad" data-titulo="Logroño: desigualdad" hidden aria-labelledby="t-desigualdad">
+  <header>
+    <h1 id="t-desigualdad">Una desigualdad moderada y de grano fino</h1>
+    <p class="entrada">La diferencia de renta entre barrios de Logroño es moderada, y casi toda está dentro de cada distrito: los distritos mezclan zonas de renta alta y baja. Para ver la desigualdad urbana hay que mirar a escala de barrio o de sección.</p>
+  </header>
+  <div class="bloque">
+    <div class="cifras" id="cifras-desig"></div>
+  </div>
+  <div class="bloque">
+    <div class="rejilla r2">
+      <div class="grafico" id="g-lorenz"></div>
+      <div class="grafico" id="g-theil"></div>
+    </div>
+    <details class="explica"><summary>Curva de Lorenz, índice de Gini e índice de Theil, sin fórmulas</summary>
+      <div class="dentro"><p><strong>Curva de Lorenz.</strong> Se ordenan las personas de menos a más renta (aquí, según la renta media de su sección) y se va sumando qué parte de la renta total acumulan. Si todos tuvieran lo mismo, el 20 % de la población tendría el 20 % de la renta y la curva sería la diagonal. Cuanto más se curva, más desigualdad.</p>
+      <p><strong>Índice de Gini.</strong> Resume la curva en un número: 0 es igualdad total y 1, que una sola sección lo tenga todo. El de Logroño entre secciones es 0,117. Ojo: no es el Gini entre hogares, que es mayor, porque aquí se da a cada persona la renta media de su sección.</p>
+      <p><strong>Índice de Theil.</strong> Otra medida de desigualdad que tiene una ventaja: se puede repartir exactamente en una parte «entre grupos» y otra «dentro de los grupos». Así se sabe a qué escala está la desigualdad.</p></div>
+    </details>
+  </div>
+  <div class="bloque">
+    <h2>Renta de cada sección respecto a la media de la ciudad</h2>
+    <div class="rejilla r-mapa">
+      <div id="mapa-desig"></div>
+      <div>
+        <div class="grafico" id="g-gini-antig"></div>
+      </div>
+    </div>
+  </div>
+  <div class="siguiente" data-sig="explorador"></div>
+</section>
+
+<!-- ============================================================ 10. EXPLORADOR -->
+<section class="hoja" id="h-explorador" data-titulo="Explorador" hidden aria-labelledby="t-explorador">
+  <header>
+    <h1 id="t-explorador">Explorador de secciones, barrios y distritos</h1>
+    <p class="entrada">Todos los datos por sección en una tabla que se puede filtrar y ordenar. Los barrios y los distritos reúnen sus secciones con medias ponderadas por población, hogares o viviendas, según el indicador. Pulsa una fila para seleccionarla y verla en los mapas.</p>
+  </header>
+  <div class="controles" id="ctl-explorador"></div>
+  <div class="recuento" id="recuento-explorador" aria-live="polite"></div>
+  <div class="tabla-cont" id="tabla-explorador" style="margin-top:8px"></div>
+  <p class="nota-mapa">Barrio: nombre de lugar de OpenStreetMap más próximo a la mayoría de las viviendas de la sección. No son límites oficiales de barrio. Distrito: distrito censal del INE.</p>
+  <div class="siguiente" data-sig="conclusiones"></div>
+</section>
+
+<!-- ============================================================ 11. CONCLUSIONES -->
+<section class="hoja" id="h-conclusiones" data-titulo="Conclusiones" hidden aria-labelledby="t-conclusiones">
+  <header>
+    <h1 id="t-conclusiones">Conclusiones</h1>
+    <p class="entrada">Las ideas principales del trabajo, cada una con el dato que la sostiene y la hoja donde se explica. Se pueden copiar con su fuente.</p>
+  </header>
+  <div class="bloque"><h2>Sobre las fuentes de datos</h2><ul class="hallazgos" id="hall-fuentes"></ul></div>
+  <div class="bloque"><h2>Sobre Logroño</h2><ul class="hallazgos" id="hall-logrono"></ul></div>
+  <div class="bloque"><h2>Implicaciones</h2><ul class="hallazgos" id="hall-impl"></ul></div>
+  <div class="bloque">
+    <h2>Lo que estos datos no permiten decir</h2>
+    <ul class="intro" style="padding-left:20px">
+      <li>Nada sobre hogares o personas concretas: todos los datos son medias o medianas de secciones de entre 600 y 2.700 habitantes.</li>
+      <li>Nada sobre causas: que dos cosas coincidan en el mapa no quiere decir que una provoque la otra.</li>
+      <li>Nada sobre precios de compraventa por barrio: en la revisión no se ha encontrado ninguna fuente pública y descargable que los dé.</li>
+      <li>Nada sobre las secciones de otros municipios: el análisis por secciones censales se ha hecho solo para Logroño.</li>
+      <li>Que un barrio «es mejor» o «peor»: los indicadores describen aspectos concretos, con fechas y métodos distintos.</li>
+    </ul>
+  </div>
+  <div class="siguiente" data-sig="metodo"></div>
+</section>
+
+<!-- ============================================================ 12. METODOLOGÍA -->
+<section class="hoja" id="h-metodo" data-titulo="Metodología, licencias y límites" hidden aria-labelledby="t-metodo">
+  <header>
+    <h1 id="t-metodo">Metodología, licencias y límites</h1>
+    <p class="entrada">Cómo se han hecho los cálculos, qué quiere decir cada medida, de dónde sale cada dato y con qué condiciones se puede usar, y hasta dónde llegan los resultados.</p>
+  </header>
+
+  <div class="bloque">
+    <h2>Cómo se ha hecho</h2>
+    <div class="rejilla r2">
+      <div>
+        <p>Los datos se han descargado de las webs y servicios oficiales de cada organismo y se han tratado con cuadernos de Python, que se describen en el anexo B de la memoria. Para Logroño se han reunido en cada una de las 109 secciones censales de 2021 la renta y la población del INE (2023), el alquiler del Ministerio (SERPAVI, 2023), los edificios del Catastro, el arbolado de ESA WorldCover (2021) y los servicios, parques y calles de OpenStreetMap. Ese análisis por secciones se limita a Logroño; para los demás municipios de La Rioja el panel solo muestra datos por municipio.</p>
+        <p>Las medidas del entorno (densidad, arbolado y distancias) se calculan primero para cada edificio de viviendas y después se resumen por sección con una media ponderada por el número de viviendas. Así describen el entorno de la vivienda típica de la sección y no el de toda su superficie, que en la periferia incluye huertas, polígonos o monte.</p>
+      </div>
+      <div>
+        <p>Los barrios no son oficiales: a cada sección se le asigna el nombre de lugar de OpenStreetMap más próximo a la mayoría de sus viviendas. En este panel, para subir de escala, cada sección cuenta en su barrio principal. Los valores de barrio y de distrito son medias ponderadas de sus secciones (por población, hogares o viviendas), y en el alquiler, una media de las medianas de sus secciones, que es una aproximación.</p>
+        <p>Los mapas de agrupaciones (LISA), los quintiles, la renta relativa y las medidas de desigualdad se han recalculado para este panel con los mismos datos y el mismo método del trabajo, y coinciden con las cifras de la memoria. El reparto de la desigualdad entre barrios no aparece en la memoria: es un cálculo añadido en este panel.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bloque">
+    <h2>Glosario</h2>
+    <dl class="glosario" id="glosario"></dl>
+  </div>
+
+  <div class="bloque">
+    <h2>¿Son sólidos los resultados?</h2>
+    <p class="intro">La memoria ya comprueba sus resultados principales: calcula el I de Moran con dos definiciones de vecindad, repite los mapas LISA con un umbral más estricto (1 %) y prueba la estabilidad de los tipos de barrio con 200 remuestreos y con el método jerárquico de Ward. Como complemento, se ha hecho aparte un análisis de robustez más amplio, que no está en la memoria y se presenta aquí: repite los análisis de Logroño con más definiciones de vecindad, con otros algoritmos de agrupación y sin las secciones atípicas, para ver qué conclusiones se mantienen. Renta y alquiler de 2023.</p>
+    <div class="rejilla r2">
+      <div class="grafico" id="g-rob-moran"></div>
+      <div class="grafico" id="g-rob-lisa"></div>
+    </div>
+    <ul class="intro" id="rob-texto" style="padding-left:20px;margin-top:18px"></ul>
+    <div class="galeria" style="margin-top:12px" data-figs="robustez_lisa_conteos,robustez_lisa_nucleos,robustez_mapas_metodos,robustez_acuerdo_metodos,robustez_kmedias_inicio,robustez_jerarquicos,robustez_gmm,robustez_lof,robustez_mahalanobis,robustez_atipicas_mapas,robustez_atipicas_consenso"></div>
+  </div>
+
+  <div class="bloque">
+    <h2>Límites</h2>
+    <ul class="intro" style="padding-left:20px">
+      <li>Los resultados se refieren a secciones censales, no a hogares, y dependen de cómo está trazada esa división. Con barrios más grandes podrían cambiar.</li>
+      <li>Las fuentes no son del mismo momento: la renta y el alquiler son de 2023, el arbolado de 2021, y el Catastro y OpenStreetMap reflejan la fecha de descarga (octubre de 2026).</li>
+      <li>SERPAVI recoge rentas declaradas de contratos nuevos y antiguos, no precios de mercado, y no publica las secciones con menos de diez contratos.</li>
+      <li>WorldCover no detecta bien el arbolado de las calles, así que el arbolado medido es un mínimo. OpenStreetMap puede tener omisiones: faltaban dos centros de salud, que se añadieron a mano.</li>
+      <li>La vivienda no principal es una aproximación que combina dos fuentes con fechas distintas.</li>
+      <li>Los tipos de barrio dependen de las variables elegidas y tienen una estructura débil. Los valores p de las comparaciones entre tipos son optimistas, porque las secciones vecinas no son independientes entre sí.</li>
+      <li>El análisis por secciones censales se limita a Logroño. El INE y el Ministerio publican la renta y el alquiler por sección también para otros municipios, pero para ellos no se han reunido las capas de edificios, servicios y arbolado.</li>
+      <li>No se muestra ninguna cifra de portales inmobiliarios ni de sociedades de tasación privadas, porque sus condiciones no permiten reutilizarlas. Solo se describen en el catálogo de fuentes.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h2>Diferencias con la memoria del TFM</h2>
+    <p class="intro">Este panel es una versión divulgativa revisada después de la defensa del trabajo. Las cifras son las mismas que en la memoria, pero algunas conclusiones se han redactado con más matices:</p>
+    <ul class="intro" style="padding-left:20px">
+      <li>La memoria dice que Logroño es una ciudad de proximidad «salvo en la atención primaria y en el verde», con un umbral de 500 m. Aquí se distingue entre la referencia de la ciudad de los 15 minutos (1 km), que se cumple en todos los servicios, y ese umbral más exigente.</li>
+      <li>Se insiste más en que el arbolado medido por satélite es un mínimo, porque no recoge los árboles de las calles.</li>
+      <li>No se muestran las cifras de portales inmobiliarios ni de sociedades de tasación que la memoria cita de sus informes públicos.</li>
+      <li>El análisis de robustez de esta hoja es un complemento hecho aparte de la memoria. Amplía las comprobaciones que la memoria ya incluye (dos definiciones de vecindad, un umbral más estricto en los mapas LISA, 200 remuestreos y el método de Ward en los tipos de barrio) y confirma sus conclusiones principales, aunque precisa que el contorno de las agrupaciones y la frontera entre tipos de barrio dependen del método.</li>
+      <li>Otras frases se han reescrito para un público no especializado.</li>
+    </ul>
+  </div>
+
+  <div class="bloque">
+    <h2>Fuentes y condiciones de uso</h2>
+    <p class="intro">Ninguna fuente contiene datos de carácter personal: son agregados por sección, municipio o territorio. Ningún organismo productor participa en este panel ni lo respalda. Las cifras de elaboración propia a partir del INE se han hecho con datos extraídos del sitio web del INE (www.ine.es).</p>
+    <div class="tabla-cont" id="tabla-licencias" style="max-height:none"></div>
+    <p class="aviso"><strong>Datos por sección y OpenStreetMap.</strong> La tabla de indicadores por sección que contiene este panel incluye información derivada de OpenStreetMap (distancias a servicios y parques, nombres de barrio y río), por lo que se ofrece con la licencia Open Database License (ODbL) 1.0: © colaboradores de OpenStreetMap, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a>. Quien la reutilice debe citar las fuentes y mantener la misma licencia en las bases de datos que publique a partir de ella. Las medidas derivadas del Catastro son productos elaborados a partir de su información, obtenida en octubre de 2026, y no constituyen información catastral oficial.</p>
+    <p class="intro" style="margin-top:18px"><strong>Secreto estadístico y datos personales.</strong> Todos los datos son agregados ya publicados por sus productores, que aplican sus propias reglas de secreto estadístico. El panel no contiene ni permite deducir datos de personas, hogares, viviendas o contratos concretos.</p>
+    <p class="intro"><strong>Privacidad.</strong> El panel es una página estática: no usa cookies, ni herramientas de analítica, ni formularios, y no carga nada de otros servidores. Lo que se selecciona en los mapas solo se guarda en la dirección de la página. El servicio que aloja la página puede registrar datos técnicos de las visitas, como la dirección IP, según sus propias condiciones.</p>
+  </div>
+
+  <div class="bloque">
+    <h2>Aviso de responsabilidad</h2>
+    <p class="intro">Este panel es un trabajo académico de divulgación. Se ha hecho con cuidado, pero puede contener errores, y los datos de origen pueden haberse actualizado después de su descarga. El autor no se hace responsable del uso que terceros hagan de sus cifras, mapas o conclusiones, ni de interpretaciones que vayan más allá de lo que los datos permiten. Los resultados no deben usarse para valorar viviendas concretas, ni para decisiones de compra, alquiler, inversión o crédito, ni para señalar a barrios o a sus vecinos. No es una publicación oficial de la Universidad de La Rioja ni de ninguno de los organismos que producen los datos. Quien quiera sacar conclusiones o citar resultados debe leer la memoria completa del TFM, que explica los métodos y sus limitaciones con detalle.</p>
+    <p class="intro"><strong>Cómo citar:</strong> Zalduendo Lafuente, M. (2026). <em>Fuentes de datos sobre el mercado de la vivienda en España y La Rioja: revisión y aplicación empírica</em> [Trabajo de Fin de Máster, Universidad de La Rioja]. Tutor: Ángel Luis Rubio García.</p>
+  </div>
+</section>
+
+      <footer class="pie-pagina">
+        Panel elaborado a partir del Trabajo de Fin de Máster «Fuentes de datos sobre el mercado de la vivienda en España y La Rioja: revisión y aplicación empírica», de Millán Zalduendo Lafuente (tutor: Ángel Luis Rubio García), Universidad de La Rioja, curso 2026/2027. Fuentes: INE, MIVAU, Dirección General del Catastro, Banco de España, Banco Central Europeo, Eurostat, ESA WorldCover y © colaboradores de OpenStreetMap. Las condiciones de uso de cada fuente están en la hoja «Metodología, licencias y límites». Ningún organismo productor de los datos participa en este panel ni lo respalda.
+      </footer>
+    </main>
+  </div>
+</div>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<dialog class="visor" id="visor" aria-labelledby="visor-t">
+  <button class="cerrar" id="visor-cerrar" aria-label="Cerrar">×</button>
+  <div class="cont"><h3 id="visor-t"></h3><img id="visor-img" alt=""><p id="visor-p"></p><p class="fuente" id="visor-f"></p></div>
+</dialog>
+<script src="assets/d3.min.js"></script>
+<script src="assets/inicio.js"></script>
+</body>
+</html>
